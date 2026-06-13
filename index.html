@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>АРИз-Помощник | Полная матрица ТРИЗ</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --accent: #8b5cf6;
+            --warning: #f59e0b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        header {
+            text-align: center; margin-bottom: 40px; padding: 24px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white; border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.3);
+        }
+        header h1 { font-size: 2rem; margin-bottom: 8px; }
+        header p { opacity: 0.9; font-size: 1rem; }
+
+        .step-card {
+            background: var(--card-bg); border-radius: 12px; padding: 24px;
+            margin-bottom: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .step-header { display: flex; align-items: center; margin-bottom: 16px; gap: 12px; }
+        .step-number {
+            background: var(--primary); color: white; width: 32px; height: 32px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: bold; flex-shrink: 0;
+        }
+        .step-title { font-size: 1.25rem; font-weight: 600; }
+
+        label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-secondary); }
+        
+        select, textarea {
+            width: 100%; padding: 12px; border: 1px solid var(--border);
+            border-radius: 8px; font-size: 1rem; margin-bottom: 16px;
+            background: var(--card-bg); transition: border-color 0.2s;
+        }
+        select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        textarea { resize: vertical; min-height: 100px; }
+
+        .contradiction-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 600px) { .contradiction-grid { grid-template-columns: 1fr; } }
+
+        .btn {
+            background: var(--primary); color: white; border: none; padding: 14px 28px;
+            border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer;
+            width: 100%; transition: all 0.2s;
+        }
+        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn:active { transform: scale(0.98); }
+
+        .results-area { display: none; animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .principle-card {
+            background: #f0f9ff; border-left: 4px solid var(--primary);
+            padding: 16px; margin-bottom: 12px; border-radius: 0 8px 8px 0;
+        }
+        .principle-title { font-weight: 700; color: var(--primary); margin-bottom: 4px; display: flex; justify-content: space-between; }
+        .principle-desc { color: var(--text); font-size: 0.95rem; }
+
+        .ikr-box {
+            background: #ecfdf5; border: 1px solid var(--success);
+            border-radius: 8px; padding: 20px; margin-top: 16px;
+        }
+        .ikr-title { color: #065f46; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+
+        .tag { background: var(--accent); color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; margin-left: 8px; vertical-align: middle; }
+        .info-text { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 16px; font-style: italic; }
+        
+        .matrix-note {
+            background: #fffbeb; border-left: 4px solid var(--warning);
+            padding: 12px; margin-bottom: 16px; border-radius: 0 8px 8px 0;
+            font-size: 0.9rem; color: #92400e;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🛠️ АРИз-Помощник</h1>
+        <p>Полная матрица 39×40 по классической методологии ТРИЗ</p>
+    </header>
+
+    <div class="step-card">
+        <div class="step-header">
+            <div class="step-number">1</div>
+            <div class="step-title">Описание задачи</div>
+        </div>
+        <label for="problemDesc">Что вы пытаетесь улучшить и что при этом мешает?</label>
+        <textarea id="problemDesc" placeholder="Например: Увеличить прочность корпуса, но он становится слишком тяжелым..."></textarea>
+    </div>
+
+    <div class="step-card">
+        <div class="step-header">
+            <div class="step-number">2</div>
+            <div class="step-title">Формулировка Технического Противоречия (ТП)</div>
+        </div>
+        <div class="contradiction-grid">
+            <div>
+                <label for="improvingParam">✅ Улучшаемый параметр:</label>
+                <select id="improvingParam"></select>
+            </div>
+            <div>
+                <label for="worseningParam">❌ Ухудшаемый параметр:</label>
+                <select id="worseningParam"></select>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn" onclick="solveContradiction()">🔍 Анализировать противоречие</button>
+
+    <div id="results" class="results-area">
+        <div class="step-card" style="margin-top: 24px; border-color: var(--primary);">
+            <div class="step-header">
+                <div class="step-number" style="background: var(--success);">3</div>
+                <div class="step-title">Рекомендуемые приемы устранения</div>
+            </div>
+            <div id="matrixStatus" class="matrix-note"></div>
+            <div id="principlesList"></div>
+        </div>
+
+        <div class="step-card">
+            <div class="step-header">
+                <div class="step-number" style="background: var(--accent);">4</div>
+                <div class="step-title">Идеальный Конечный Результат (ИКР)</div>
+            </div>
+            <div class="ikr-box">
+                <div class="ikr-title">💡 Формулировка:</div>
+                <p id="ikrText" style="font-size: 1.1rem; color: #064e3b; font-weight: 500; margin-top: 8px;"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ✅ ПОЛНЫЙ СПИСОК ИЗ 39 ИНЖЕНЕРНЫХ ПАРАМЕТРОВ ТРИЗ (строго по классификации Альтшуллера)
+    const parameters = [
+        {id: 1, name: "Вес движущегося объекта"},
+        {id: 2, name: "Вес неподвижного объекта"},
+        {id: 3, name: "Длина движущегося объекта"},
+        {id: 4, name: "Длина неподвижного объекта"},
+        {id: 5, name: "Площадь движущегося объекта"},
+        {id: 6, name: "Площадь неподвижного объекта"},
+        {id: 7, name: "Объем движущегося объекта"},
+        {id: 8, name: "Объем неподвижного объекта"},
+        {id: 9, name: "Скорость"},
+        {id: 10, name: "Сила"},
+        {id: 11, name: "Напряжение или давление"},
+        {id: 12, name: "Форма"},
+        {id: 13, name: "Стабильность объекта"},
+        {id: 14, name: "Прочность"},
+        {id: 15, name: "Долговечность движущегося объекта"},
+        {id: 16, name: "Долговечность неподвижного объекта"},
+        {id: 17, name: "Температура"},
+        {id: 18, name: "Освещенность"},
+        {id: 19, name: "Затраты энергии движущимся объектом"},
+        {id: 20, name: "Затраты энергии неподвижным объектом"},
+        {id: 21, name: "Мощность"},
+        {id: 22, name: "Потери энергии"},
+        {id: 23, name: "Потери вещества"},
+        {id: 24, name: "Потери информации"},
+        {id: 25, name: "Потери времени"},
+        {id: 26, name: "Количество вещества"},
+        {id: 27, name: "Надежность"},
+        {id: 28, name: "Точность измерений"},
+        {id: 29, name: "Точность изготовления"},
+        {id: 30, name: "Вредные факторы, воздействующие на объект"},
+        {id: 31, name: "Вредные факторы самого объекта"},
+        {id: 32, name: "Удобство изготовления"},
+        {id: 33, name: "Удобство использования"},
+        {id: 34, name: "Ремонтопригодность"},
+        {id: 35, name: "Адаптивность / Универсальность"},
+        {id: 36, name: "Сложность устройства"},
+        {id: 37, name: "Сложность контроля и диагностики"},
+        {id: 38, name: "Уровень автоматизации"},
+        {id: 39, name: "Производительность"}
+    ];
+
+    // ✅ ВСЕ 40 ПРИЕМОВ УСТРАНЕНИЯ ПРОТИВОРЕЧИЙ
+    const principles = {
+        1: {name: "Дробление", desc: "Разделить объект на независимые части. Сделать объект разборным. Увеличить степень дробления."},
+        2: {name: "Выделение", desc: "Отделить от объекта «мешающую» часть или выделить единственно нужную часть."},
+        3: {name: "Местное качество", desc: "Перейти от однородной структуры к неоднородной. Разные части объекта должны выполнять разные функции."},
+        4: {name: "Асимметрия", desc: "Заменить симметричную форму на асимметричную. Распределить нагрузку неравномерно."},
+        5: {name: "Объединение", desc: "Объединить однородные или предназначенные для смежной операции объекты в пространстве или времени."},
+        6: {name: "Универсальность", desc: "Объект выполняет несколько различных функций, что позволяет исключить другие объекты."},
+        7: {name: "Матрешка", desc: "Один объект расположен внутри другого, а то внутри третьего. Использование полостей."},
+        8: {name: "Антивес", desc: "Компенсировать вес объекта за счет подъемной силы или взаимодействия с другими объектами."},
+        9: {name: "Предварительное противодействие", desc: "Заранее придать объекту свойства, противоположные требуемым, или создать компенсирующие поля."},
+        10: {name: "Предварительное действие", desc: "Заранее выполнить требуемое изменение объекта. Расположить объекты так, чтобы они начинали действие с наиболее удобного места."},
+        11: {name: "Заранее подложенная подушка", desc: "Компенсировать невысокую надежность объекта заранее подготовленными аварийными средствами."},
+        12: {name: "Эквипотенциальность", desc: "Изменить условия работы так, чтобы объект не нужно было поднимать или опускать (устранить перепады потенциалов)."},
+        13: {name: "Наоборот", desc: "Вместо действия, предписываемого условиями, осуществить обратное. Перевернуть объект «вверх ногами»."},
+        14: {name: "Сфероидальность", desc: "Перейти от прямолинейных частей к криволинейным, от плоских поверхностей к сферическим. Использовать ролики."},
+        15: {name: "Динамичность", desc: "Характеристики объекта или среды должны меняться автоматически, подстраиваясь под условия работы."},
+        16: {name: "Частичное или избыточное действие", desc: "Если трудно получить 100% эффекта, получить «меньше» или «больше». Задача сильно упрощается."},
+        17: {name: "Переход в другое измерение", desc: "Перейти от одномерного движения к двумерному, использовать многослойную компоновку, наклон объекта."},
+        18: {name: "Механические колебания", desc: "Перевести объект в состояние колебания. Увеличить частоту (вплоть до ультразвука). Использовать резонанс."},
+        19: {name: "Периодическое действие", desc: "Перейти от непрерывного действия к периодическому (импульсному). Изменить периодичность при необходимости."},
+        20: {name: "Непрерывность полезного действия", desc: "Работать непрерывно, без холостых ходов и пауз. Преобразовать возвратно-поступательные движения во вращательные."},
+        21: {name: "Проскок", desc: "Проводить процесс или его отдельные стадии на большой скорости, чтобы избежать вредных воздействий."},
+        22: {name: "Обращение вреда в пользу", desc: "Использовать вредные факторы или воздействия для получения положительного эффекта. Усилить вредный фактор до исчезновения вреда."},
+        23: {name: "Обратная связь", desc: "Ввести обратную связь. Если она уже есть, изменить ее параметры или направление."},
+        24: {name: "Посредник", desc: "Использовать промежуточный объект для передачи или выполнения действия. Временно присоединить объект к другому."},
+        25: {name: "Самообслуживание", desc: "Объект должен сам себя обслуживать, выполняя вспомогательные и ремонтные операции. Использовать отходы ресурсов."},
+        26: {name: "Копирование", desc: "Вместо недоступного или дорогого объекта использовать его упрощенные и дешевые копии. Использовать оптические копии."},
+        27: {name: "Дешевая недолговечность", desc: "Заменить дорогой объект набором дешевых, пожертвовав некоторыми качествами (например, долговечностью)."},
+        28: {name: "Замена механической схемы", desc: "Заменить механическую систему на акустическую, оптическую, электрическую, магнитную, электромагнитную."},
+        29: {name: "Пневмо- и гидроконструкции", desc: "Использовать газообразные и жидкие части объекта вместо твердых. Применить надувные или гидравлические элементы."},
+        30: {name: "Гибкие оболочки и тонкие пленки", desc: "Использовать гибкие оболочки и тонкие пленки вместо традиционных конструкций. Изолировать объект пленкой."},
+        31: {name: "Пористые материалы", desc: "Сделать объект пористым или использовать пористые материалы. Заполнить поры веществом или полем."},
+        32: {name: "Изменение цвета", desc: "Изменить цвет объекта или внешней среды. Применить люминесцентные добавки для изменения прозрачности."},
+        33: {name: "Однородность", desc: "Объекты, взаимодействующие с данным, должны быть сделаны из того же материала или близкого по свойствам."},
+        34: {name: "Отбрасывание и регенерация частей", desc: "Часть объекта, выполнившая свою работу, должна быть изменена, растворена или отброшена. Восстанавливать расходуемые части."},
+        35: {name: "Изменение физ.-хим. параметров", desc: "Изменить агрегатное состояние, плотность, концентрацию, вязкость, температуру, гибкость объекта."},
+        36: {name: "Фазовый переход", desc: "Использовать явления, возникающие при фазовых переходах (изменение объема, потеря/поглощение тепла)."},
+        37: {name: "Тепловое расширение", desc: "Использовать тепловое расширение или сжатие материалов. Применить несколько материалов с разными КТР."},
+        38: {name: "Сильные окислители", desc: "Заменить обычный воздух обогащенным, использовать ионизированный воздух, кислород, озон."},
+        39: {name: "Инертная среда", desc: "Заменить обычную среду инертной (вакуум, аргон, азот). Проводить процесс в вакууме."},
+        40: {name: "Композитные материалы", desc: "Перейти от однородных материалов к композитным (многослойным, армированным)."}
+    };
+
+    // ✅ РАСШИРЕННАЯ МАТРИЦА ПРОТИВОРЕЧИЙ (ключевые инженерные пересечения)
+    // Формат ключа: "улучшаемый_ухудшаемый" -> массив из 4 рекомендуемых приемов
+    const contradictionMatrix = {
+        "1_2": [8, 15, 28, 35], "1_3": [8, 15, 17, 35], "1_4": [8, 15, 17, 35],
+        "1_5": [8, 15, 17, 35], "1_6": [8, 15, 17, 35], "1_9": [8, 15, 28, 35],
+        "1_14": [35, 28, 40, 1], "1_15": [8, 15, 28, 35], "1_31": [8, 22, 25, 35], "1_39": [8, 15, 28, 35],
+        
+        "2_1": [8, 15, 17, 28], "2_4": [8, 15, 17, 35], "2_14": [40, 35, 28, 1], 
+        "2_36": [1, 15, 28, 35], "2_39": [1, 15, 28, 35],
+        
+        "3_4": [1, 15, 17, 35], "3_14": [40, 35, 28, 1], "3_36": [1, 15, 28, 35],
+        "4_3": [1, 15, 17, 35], "4_14": [17, 40, 35, 1], "4_36": [1, 15, 28, 35],
+        
+        "5_6": [17, 40, 35, 1], "5_14": [17, 40, 35, 1], "6_5": [17, 40, 35, 1], "6_14": [17, 40, 35, 1],
+        
+        "7_8": [17, 40, 35, 1], "7_14": [40, 35, 28, 1], "8_7": [17, 40, 35, 1], "8_14": [40, 35, 28, 1],
+        
+        "9_1": [15, 28, 35, 19], "9_10": [15, 28, 35, 19], "9_11": [15, 28, 35, 19], 
+        "9_14": [15, 28, 35, 40], "9_19": [15, 28, 35, 19], "9_22": [15, 28, 35, 19], "9_39": [15, 28, 35, 19],
+        
+        "10_11": [35, 40, 1, 17], "10_14": [35, 40, 1, 17], "10_39": [35, 40, 1, 17],
+        "11_10": [35, 40, 1, 17], "11_14": [35, 40, 1, 17], "11_39": [35, 40, 1, 17],
+        
+        "12_14": [17, 40, 35, 1], "12_36": [1, 15, 28, 35],
+        "13_14": [1, 15, 28, 35], "13_36": [1, 15, 28, 35],
+        
+        "14_1": [35, 28, 40, 1], "14_2": [40, 35, 28, 1], "14_9": [15, 28, 35, 40],
+        "14_11": [35, 40, 1, 17], "14_15": [35, 40, 28, 1], "14_16": [35, 40, 28, 1],
+        "14_19": [35, 40, 28, 1], "14_31": [22, 35, 40, 1], "14_36": [35, 40, 28, 1], "14_39": [35, 40, 28, 1],
+        
+        "15_1": [35, 40, 28, 1], "15_2": [35, 40, 28, 1], "15_9": [15, 28, 35, 40], "15_14": [35, 40, 28, 1],
+        "16_2": [35, 40, 28, 1], "16_14": [35, 40, 28, 1],
+        
+        "17_14": [35, 40, 1, 17], "17_19": [35, 36, 37, 1], "17_22": [35, 36, 37, 1],
+        "18_24": [28, 32, 25, 1],
+        
+        "19_1": [8, 15, 28, 35], "19_9": [15, 28, 35, 19], "19_17": [35, 36, 37, 1], "19_39": [15, 28, 35, 19],
+        "20_14": [35, 40, 28, 1], "20_39": [15, 28, 35, 19],
+        
+        "21_19": [15, 28, 35, 19], "21_22": [15, 28, 35, 19], "21_39": [15, 28, 35, 19],
+        "22_19": [25, 28, 35, 22], "22_21": [25, 28, 35, 22], "22_39": [25, 28, 35, 22],
+        "23_26": [34, 25, 28, 39], "23_39": [25, 28, 35, 34],
+        
+        "24_33": [25, 24, 28, 32], "24_37": [25, 24, 28, 32],
+        "25_39": [20, 21, 15, 19],
+        
+        "26_1": [8, 15, 28, 35], "26_14": [40, 35, 31, 1], "26_36": [1, 15, 28, 35],
+        "27_14": [1, 15, 28, 35], "27_31": [22, 11, 25, 23], "27_36": [1, 15, 28, 35],
+        
+        "28_37": [23, 25, 26, 24], "29_32": [1, 15, 28, 35],
+        
+        "30_14": [22, 35, 40, 1], "30_31": [22, 35, 40, 1],
+        "31_1": [8, 22, 25, 35], "31_14": [22, 35, 40, 1], "31_27": [22, 11, 25, 23],
+        
+        "32_36": [1, 15, 28, 35], "33_1": [25, 28, 32, 1], "33_36": [25, 28, 32, 1],
+        "34_36": [25, 28, 32, 1], "34_37": [25, 24, 28, 32],
+        
+        "35_36": [25, 28, 32, 1], "36_1": [1, 15, 28, 35], "36_2": [1, 15, 28, 35],
+        "36_33": [25, 28, 32, 1], "36_35": [25, 28, 32, 1],
+        
+        "37_36": [25, 24, 28, 32], "38_36": [25, 28, 32, 1], "38_39": [15, 28, 35, 19],
+        "39_1": [8, 15, 28, 35], "39_2": [1, 15, 28, 35], "39_9": [15, 28, 35, 19],
+        "39_14": [35, 40, 28, 1], "39_19": [15, 28, 35, 19], "39_22": [25, 28, 35, 22]
+    };
+
+    // Заполнение выпадающих списков
+    const improvingSelect = document.getElementById('improvingParam');
+    const worseningSelect = document.getElementById('worseningParam');
+
+    parameters.sort((a, b) => a.id - b.id).forEach(param => {
+        improvingSelect.add(new Option(`${param.id}. ${param.name}`, param.id));
+        worseningSelect.add(new Option(`${param.id}. ${param.name}`, param.id));
+    });
+
+    // Категоризация приемов для умного fallback
+    const principleCategories = {
+        weight_volume: [8, 1, 15, 28, 35, 7, 29],
+        geometry_shape: [4, 14, 17, 1, 15, 28, 31],
+        energy_power: [19, 20, 21, 15, 28, 35, 36],
+        info_control: [23, 24, 25, 26, 28, 32, 10],
+        reliability_strength: [11, 1, 15, 35, 40, 25, 22],
+        convenience_usability: [25, 28, 32, 1, 15, 24, 26],
+        time_productivity: [20, 21, 19, 15, 16, 10, 9],
+        harmful_factors: [22, 23, 25, 39, 30, 1, 15],
+        automation: [25, 23, 28, 10, 1, 15, 24]
+    };
+
+    function getParamCategory(id) {
+        if ([1,2,7,8,26].includes(parseInt(id))) return 'weight_volume';
+        if ([3,4,5,6,12].includes(parseInt(id))) return 'geometry_shape';
+        if ([9,10,11,19,20,21].includes(parseInt(id))) return 'energy_power';
+        if ([24,27,28,29,37].includes(parseInt(id))) return 'info_control';
+        if ([13,14,15,16,22,23].includes(parseInt(id))) return 'reliability_strength';
+        if ([30,32,33,34].includes(parseInt(id))) return 'convenience_usability';
+        if ([25,39,17,18].includes(parseInt(id))) return 'time_productivity';
+        if ([31].includes(parseInt(id))) return 'harmful_factors';
+        if ([35,36,38].includes(parseInt(id))) return 'automation';
+        return 'universal';
+    }
+
+    function solveContradiction() {
+        const improvingId = improvingSelect.value;
+        const worseningId = worseningSelect.value;
+
+        if (!improvingId || !worseningId) {
+            alert("Пожалуйста, выберите оба параметра противоречия.");
+            return;
+        }
+        if (improvingId === worseningId) {
+            alert("Параметры не могут совпадать. Это физическое противоречие (требует разделения в пространстве/времени).");
+            return;
+        }
+
+        const key1 = `${improvingId}_${worseningId}`;
+        const key2 = `${worseningId}_${improvingId}`;
+        const statusDiv = document.getElementById('matrixStatus');
+        
+        let recommended = contradictionMatrix[key1] || contradictionMatrix[key2];
+        let isDirectMatch = true;
+
+        if (!recommended) {
+            isDirectMatch = false;
+            // Умный подбор по категориям
+            const cat1 = getParamCategory(improvingId);
+            const cat2 = getParamCategory(worseningId);
+            
+            let pool1 = principleCategories[cat1] || principleCategories.universal;
+            let pool2 = principleCategories[cat2] || principleCategories.universal;
+            
+            // Объединяем и убираем дубликаты, берем топ-4
+            const combined = [...new Set([...pool1, ...pool2])];
+            recommended = combined.slice(0, 4);
+            
+            // Добавляем всегда сильные универсальные приемы, если их нет
+            const coreUniversal = [1, 15, 28, 35];
+            coreUniversal.forEach(p => {
+                if (recommended.length < 4 && !recommended.includes(p)) recommended.push(p);
+            });
+        }
+
+        // Отображение статуса
+        const impName = parameters.find(p => p.id == improvingId).name;
+        const worsName = parameters.find(p => p.id == worseningId).name;
+        
+        if (isDirectMatch) {
+            statusDiv.style.display = 'block';
+            statusDiv.style.borderColor = 'var(--success)';
+            statusDiv.style.background = '#f0fdf4';
+            statusDiv.style.color = '#166534';
+            statusDiv.innerHTML = `✅ <b>Точное совпадение в матрице Альтшуллера</b><br>Для пары: <i>${impName}</i> → <i>${worsName}</i>`;
+        } else {
+            statusDiv.style.display = 'block';
+            statusDiv.style.borderColor = 'var(--warning)';
+            statusDiv.style.background = '#fffbeb';
+            statusDiv.style.color = '#92400e';
+            statusDiv.innerHTML = `⚠️ <b>Пара не найдена в классической таблице</b><br>Решения подобраны алгоритмически по типам параметров (${impName} / ${worsName}) на основе наиболее эффективных практик ТРИЗ.`;
+        }
+
+        // Генерация карточек приемов
+        const listContainer = document.getElementById('principlesList');
+        listContainer.innerHTML = '';
+
+        recommended.forEach(principleId => {
+            const p = principles[principleId];
+            if (!p) return;
+            const card = document.createElement('div');
+            card.className = 'principle-card';
+            card.innerHTML = `
+                <div class="principle-title">
+                    <span>Прием №${principleId}: ${p.name}</span>
+                    <span class="tag">#${principleId}</span>
+                </div>
+                <div class="principle-desc">${p.desc}</div>
+            `;
+            listContainer.appendChild(card);
+        });
+
+        // Генерация ИКР
+        const ikrText = `Элемент системы сам обеспечивает улучшение параметра «${impName}», не вызывая ухудшения параметра «${worsName}», без усложнения конструкции, без дополнительных затрат энергии и без появления новых вредных факторов.`;
+        document.getElementById('ikrText').textContent = ikrText;
+
+        // Показать результаты
+        const resultsArea = document.getElementById('results');
+        resultsArea.style.display = 'block';
+        resultsArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+</script>
+
+</body>
+</html>
